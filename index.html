@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winrate MLBB</title>
+  <style>
+    :root {
+      --bg-dark: #07090f;
+      --panel: #0e1320;
+      --panel-2: #141b2e;
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff2a85;
+      --neon-green: #00ff88;
+      --neon-amber: #ffb800;
+      --text: #eef4ff;
+      --muted: #7f8db0;
+      --border: rgba(0, 240, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Orbitron, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 240, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(255, 42, 133, 0.14), transparent 45%),
+        linear-gradient(180deg, #06080e 0%, #0b101d 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Grid & scanline subtle gaming backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(160deg, rgba(18, 25, 43, 0.96), rgba(9, 13, 24, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 26px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 0 35px rgba(0, 240, 255, 0.12),
+        0 20px 50px rgba(0, 0, 0, 0.65);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      color: var(--neon-green);
+      font-weight: 700;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    h1 {
+      font-size: 23px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--neon-cyan), #ffffff, var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #b7c6e6;
+      margin-bottom: 7px;
+    }
+
+    label span {
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(127, 141, 176, 0.32);
+      background: rgba(6, 10, 19, 0.85);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-hitung {
+      border: none;
+      color: #050811;
+      background: linear-gradient(90deg, var(--neon-cyan), #4ef6ff);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn-hitung:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.55);
+    }
+
+    .btn-reset {
+      background: rgba(255, 42, 133, 0.1);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      color: #ff82b6;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 42, 133, 0.22);
+    }
+
+    .result-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 10px;
+      background: rgba(6, 10, 19, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tier-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .tier-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+    }
+
+    .wr-bar {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 42, 133, 0.35);
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .wr-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00c6ff, var(--neon-green));
+      box-shadow: 0 0 14px rgba(0, 255, 136, 0.55);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .win-val {
+      color: var(--neon-green);
+      text-shadow: 0 0 14px rgba(0, 255, 136, 0.35);
+    }
+
+    .loss-val {
+      color: var(--neon-pink);
+      text-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
+    }
+
+    .meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(127, 141, 176, 0.25);
+    }
+
+    .meta b {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top-bar">
+      <span>Supri23 Official</span>
+      <span class="status-dot">ONLINE</span>
+    </div>
+
+    <h1>Winrate Analyzer</h1>
+    <p class="subtitle">Estimasi jumlah Victory & Defeat dari total match dan WR%</p>
+
+    <div class="input-group">
+      <label for="totalMatch">Total Match <span>MATCHES</span></label>
+      <input type="number" id="totalMatch" placeholder="Contoh: 31" min="1">
+    </div>
+
+    <div class="input-group">
+      <label for="winrate">Target / Current Winrate <span>%</span></label>
+      <input type="number" id="winrate" placeholder="Contoh: 39" min="0" max="100" step="0.01">
+    </div>
+
+    <div class="buttons">
+      <button class="btn-hitung" onclick="hitung()">Scan Winrate</button>
+      <button class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
+
+    <section class="result-box" id="hasilBox">
+      <div class="tier-row">
+        <span class="tier-label">Performance Tier</span>
+        <span class="tier-badge" id="tierBadge">-</span>
+      </div>
+
+      <div class="wr-bar">
+        <div class="wr-fill" id="wrFill"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Victory (Win)</span>
+          <strong class="win-val" id="winVal">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Defeat (Loss)</span>
+          <strong class="loss-val" id="lossVal">0</strong>
+        </div>
+      </div>
+
+      <div class="meta" id="metaInfo"></div>
+    </section>
+  </main>
+
+  <script>
+    function hitung() {
+      const total = parseInt(document.getElementById('totalMatch').value, 10);
+      const wr = parseFloat(document.getElementById('winrate').value);
+
+      if (isNaN(total) || total <= 0) {
+        alert('Masukkan total match lebih dari 0.');
+        return;
+      }
+      if (isNaN(wr) || wr < 0 || wr > 100) {
+        alert('Masukkan winrate antara 0% sampai 100%.');
+        return;
+      }
+
+      const rawWin = (wr / 100) * total;
+      const win = Math.round(rawWin);
+      const loss = total - win;
+      const realWr = (win / total) * 100;
+
+      const badge = document.getElementById('tierBadge');
+      if (realWr >= 60) {
+        badge.textContent = 'S-TIER // CARRY';
+        badge.style.color = '#00ff88';
+        badge.style.background = 'rgba(0, 255, 136, 0.12)';
+      } else if (realWr >= 50) {
+        badge.textContent = 'A-TIER // SOLID';
+        badge.style.color = '#00f0ff';
+        badge.style.background = 'rgba(0, 240, 255, 0.12)';
+      } else if (realWr >= 45) {
+        badge.textContent = 'B-TIER // GRIND';
+        badge.style.color = '#ffb800';
+        badge.style.background = 'rgba(255, 184, 0, 0.12)';
+      } else {
+        badge.textContent = 'LOW WR // RECOVER';
+        badge.style.color = '#ff2a85';
+        badge.style.background = 'rgba(255, 42, 133, 0.14)';
+      }
+
+      document.getElementById('winVal').textContent = win;
+      document.getElementById('lossVal').textContent = loss;
+      document.getElementById('wrFill').style.width = realWr.toFixed(2) + '%';
+      document.getElementById('metaInfo').innerHTML =
+        `Raw: <b>${rawWin.toFixed(2)}</b> win &rarr; Rounded: <b>${win}W / ${loss}L</b><br>` +
+        `Actual WR: <b>${realWr.toFixed(2)}%</b> dari <b>${total}</b> match`;
+
+      document.getElementById('hasilBox').classList.add('show');
+    }
+
+    function resetForm() {
+      document.getElementById('totalMatch').value = '';
+      document.getElementById('winrate').value = '';
+      document.getElementById('hasilBox').classList.remove('show');
+      document.getElementById('wrFill').style.width = '0%';
+    }
+  </script>
+</body>
+</html>
